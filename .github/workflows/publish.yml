@@ -12,9 +12,8 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-    # GitHub environment matched by the managed identity's federated
-    # credential (subject ...:environment:marketplace-publish) — covers all
-    # tags, so no per-release credential is needed.
+    # Only tag pushes may deploy to this environment, and the Marketplace
+    # Trusted Publishing policy only accepts tokens from it.
     environment: marketplace-publish
 
     steps:
@@ -24,21 +23,11 @@ jobs:
       - name: Set up Node
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
+      # vsce 4 needs Node 22 and supports Trusted Publishing (--oidc).
       - name: Install vsce
-        run: npm install -g @vscode/vsce
-
-      # Log in to Azure with Microsoft Entra workload identity federation (OIDC).
-      # Requires a user-assigned managed identity with a federated credential for
-      # this repo, exposed as the AZURE_CLIENT_ID and AZURE_TENANT_ID repository
-      # variables (see README "Publish").
-      - name: Azure login (Entra ID, no secrets)
-        uses: azure/login@v2
-        with:
-          client-id: ${{ vars.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          allow-no-subscriptions: true
+        run: npm install -g @vscode/vsce@latest
 
       # Read the extension version from package.json
       - name: Read extension version
@@ -71,10 +60,10 @@ jobs:
           files: ${{ steps.ext_version.outputs.vsix }}
           fail_on_unmatched_files: true
 
-      # Publish the VSIX built above to the VS Code Marketplace using
-      # Microsoft Entra ID authentication.
+      # Publish the VSIX built above with Marketplace Trusted Publishing: vsce
+      # exchanges the job's GitHub OIDC token for a short-lived Marketplace token.
       - name: Publish extension to VS Code Marketplace
-        run: vsce publish --azure-credential --packagePath "${{ steps.ext_version.outputs.vsix }}"
+        run: vsce publish --oidc --packagePath "${{ steps.ext_version.outputs.vsix }}"
 
       - name: Publish extension to Open VSX
         env:

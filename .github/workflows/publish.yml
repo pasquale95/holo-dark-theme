@@ -65,7 +65,7 @@ jobs:
       - name: Publish extension to VS Code Marketplace
         run: vsce publish --oidc --packagePath "${{ steps.ext_version.outputs.vsix }}"
 
+      # Publish the same VSIX with Open VSX Trusted Publishing: ovsx exchanges the
+      # job's GitHub OIDC token for a short-lived token scoped to this extension.
       - name: Publish extension to Open VSX
-        env:
-          OVSX_PAT: ${{ secrets.OVSX_PAT }}
-        run: npx --yes ovsx publish "${{ steps.ext_version.outputs.vsix }}"
+        run: npx --yes ovsx@latest publish --trusted-publishing --packagePath "${{ steps.ext_version.outputs.vsix }}"

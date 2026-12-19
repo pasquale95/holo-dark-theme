@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.11] - 2026-12-19
+
+### Changed
+
+- JSX/TSX expression braces `{ }` now use the delimiter orange (`#CC8242`), like template-literal `${ }` and Jinja `{{ }}`.
+
 ## [0.1.0] - 2026-09-03
 
 ### Added

@@ -407,6 +407,17 @@
       }
     },
     {
+      "scope": [
+        "punctuation.section.embedded.begin.tsx",
+        "punctuation.section.embedded.end.tsx",
+        "punctuation.section.embedded.begin.js",
+        "punctuation.section.embedded.end.js"
+      ],
+      "settings": {
+        "foreground": "#CC8242"
+      }
+    },
+    {
       "scope": "meta.template.expression",
       "settings": {
         "foreground": "#CCCCCC"
